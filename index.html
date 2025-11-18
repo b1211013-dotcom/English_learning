@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多益 800 練習題（文法｜字彙｜片語）</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f4f8;
+    }
+
+    /* Layout */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 100vh;
+        background: #2d3e50;
+        color: #fff;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .sidebar h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .sidebar li {
+        margin: 10px 0;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 6px;
+        transition: 0.2s;
+    }
+
+    .sidebar li:hover {
+        background: #3d556e;
+    }
+
+    /* Main content */
+    .container {
+        margin-left: 220px;
+        padding: 20px;
+        max-width: 900px;
+    }
+
+    h1, h2 {
+        text-align: center;
+    }
+
+    .unit-title {
+        font-size: 24px;
+        margin-top: 40px;
+        margin-bottom: 10px;
+        padding-left: 10px;
+        border-left: 6px solid #4a90e2;
+    }
+
+    .question {
+        margin-bottom: 25px;
+        padding: 15px;
+        background: #fff;
+        border-radius: 8px;
+        border-left: 5px solid #4a90e2;
+    }
+
+    .options label {
+        display: block;
+        margin-bottom: 5px;
+        cursor: pointer;
+    }
+
+    .btn {
+        display: block;
+        width: 200px;
+        margin: 20px auto;
+        padding: 10px;
+        background: #4a90e2;
+        color: #fff;
+        text-align: center;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .btn:hover {
+        background: #3a78c2;
+    }
+
+    #result {
+        font-size: 22px;
+        text-align: center;
+        margin-top: 20px;
+        font-weight: bold;
+    }
+
+    .explanation {
+        margin-top: 8px;
+        font-size: 14px;
+        color: #555;
+        display: none;
+    }
+
+</style>
+</head>
+
+<body>
+
+<!-- 左側分類欄 -->
+<div class="sidebar">
+    <h2>學習單元</h2>
+    <ul>
+        <li onclick="goTo('unit-grammar')">文法 Grammar</li>
+        <li onclick="goTo('unit-vocab')">字彙 Vocabulary</li>
+        <li onclick="goTo('unit-phrase')">片語 Phrases</li>
+    </ul>
+</div>
+
+<!-- 主內容 -->
+<div class="container">
+    <h1>多益 800 文法｜字彙｜片語練習</h1>
+    <h2>共 15 題（自動批改 + 解析）</h2>
+
+    <!-- 三大分類區塊 -->
+    <div id="unit-grammar" class="unit-title">文法 Grammar</div>
+    <div id="grammar-quiz"></div>
+
+    <div id="unit-vocab" class="unit-title">字彙 Vocabulary</div>
+    <div id="vocab-quiz"></div>
+
+    <div id="unit-phrase" class="unit-title">片語 Phrases</div>
+    <div id="phrase-quiz"></div>
+
+    <div class="btn" onclick="checkAnswers()">提交答案</div>
+    <div id="result"></div>
+</div>
+
+<script>
+/* === 題目分類 === */
+const grammar = [
+    { q: "1. The new manager insisted that all employees ______ the meeting on time.",
+      options: ["A. attend", "B. attended", "C. will attend", "D. attends"], answer: 0, exp: "insist that + 原形動詞" },
+
+    { q: "2. The report was completed ______ the unexpected power outage.",
+      options: ["A. although", "B. despite", "C. unless", "D. because"], answer: 1, exp: "despite + 名詞/動名詞" },
+
+    { q: "3. Please make sure to ______ your ID badge at all times.",
+      options: ["A. carry", "B. carrying", "C. carried", "D. carries"], answer: 0, exp: "make sure to + V 原形" },
+
+    { q: "4. The CEO’s speech had a positive ______ on employee morale.",
+      options: ["A. effect", "B. affect", "C. effort", "D. impact"], answer: 0, exp: "have an effect on = 對…造成影響" },
+
+    { q: "5. The company is looking for ways to cut costs ______ reducing product quality.",
+      options: ["A. without", "B. except", "C. unless", "D. beside"], answer: 0, exp: "without + V-ing" }
+];
+
+const vocab = [
+    { q: "6. Mr. Brown was promoted ______ his outstanding performance.",
+      options: ["A. because", "B. due to", "C. unless", "D. even if"], answer: 1, exp: "due to + 名詞" },
+
+    { q: "7. The sales team is preparing for the product launch ______ next month.",
+      options: ["A. will be held", "B. held", "C. to be held", "D. being held"], answer: 2, exp: "預計即將舉行：to be held" },
+
+    { q: "8. The software update allows users to operate the system more ______.",
+      options: ["A. efficient", "B. efficiency", "C. efficiently", "D. efficiencies"], answer: 2, exp: "副詞修飾動詞 operate" },
+
+    { q: "9. The team completed the project ahead of schedule, ______ impressed the board members.",
+      options: ["A. which", "B. who", "C. that", "D. where"], answer: 0, exp: "關代 which 指整件事" },
+
+    { q: "10. The finance department will review the budget proposal ______ the end of the week.",
+      options: ["A. at", "B. for", "C. until", "D. by"], answer: 3, exp: "by the end of = 截至…之前" }
+];
+
+const phrase = [
+    { q: "11. The company offers training programs to help employees keep ______ with industry trends.",
+      options: ["A. up", "B. on", "C. in", "D. out"], answer: 0, exp: "keep up with = 跟上" },
+
+    { q: "12. Please ______ that all data is backed up before updating the system.",
+      options: ["A. remind", "B. ensure", "C. suggest", "D. advise"], answer: 1, exp: "ensure that = 確保" },
+
+    { q: "13. The revised schedule was sent to all staff members ______ email.",
+      options: ["A. on", "B. through", "C. by", "D. with"], answer: 2, exp: "by email = 透過電子郵件" },
+
+    { q: "14. The marketing team came ______ a creative idea for the new campaign.",
+      options: ["A. up with", "B. out of", "C. along with", "D. down with"], answer: 0, exp: "come up with = 想出" },
+
+    { q: "15. Employees are encouraged to submit suggestions that could lead to process ______.",
+      options: ["A. improve", "B. improved", "C. improving", "D. improvements"], answer: 3, exp: "process improvements = 名詞複數" }
+];
+
+/* === 題目生成 === */
+function renderQuestions(arr, containerId) {
+    let html = "";
+    arr.forEach((item, index) => {
+        html += `
+        <div class="question">
+            <p><strong>${item.q}</strong></p>
+            <div class="options">
+                ${item.options.map((opt, i) => `
+                    <label><input type="radio" name="${containerId}-${index}" value="${i}"> ${opt}</label>
+                `).join("")}
+            </div>
+            <div class="explanation" id="exp-${containerId}-${index}">
+                ✔ 正解：${item.options[item.answer]}<br>${item.exp}
+            </div>
+        </div>`;
+    });
+    document.getElementById(containerId).innerHTML = html;
+}
+
+function loadAll() {
+    renderQuestions(grammar, "grammar-quiz");
+    renderQuestions(vocab, "vocab-quiz");
+    renderQuestions(phrase, "phrase-quiz");
+}
+
+/* === 提交答案 === */
+function checkAnswers() {
+    let score = 0;
+    let all = [...grammar, ...vocab, ...phrase];
+    let indexTotal = 0;
+
+    function checkCategory(arr, idName) {
+        arr.forEach((item, i) => {
+            const selected = document.querySelector(`input[name="${idName}-${i}"]:checked`);
+            const expBox = document.getElementById(`exp-${idName}-${i}`);
+            expBox.style.display = "block";
+
+            if (selected && Number(selected.value) === item.answer) {
+                score++;
+            }
+            indexTotal++;
+        });
+    }
+
+    checkCategory(grammar, "grammar-quiz");
+    checkCategory(vocab, "vocab-quiz");
+    checkCategory(phrase, "phrase-quiz");
+
+    document.getElementById("result").innerHTML =
+        `你的得分：${score} / ${indexTotal}`;
+}
+
+/* === 左側快速跳轉 === */
+function goTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+}
+
+window.onload = loadAll;
+</script>
+
+</body>
+</html>
